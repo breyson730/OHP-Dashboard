@@ -21,7 +21,34 @@ module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  try{
  const path=req.query.path||'', jar=cookies(req);
- if(!ready())return res.status(503).send(page('Setup required','<h1>Portal setup required</h1><p>Discord authentication is not configured yet. Ask the website administrator to finish setup in Vercel.</p>'));
+ if (!ready()) {
+  const keys = [
+    'DISCORD_CLIENT_ID',
+    'DISCORD_CLIENT_SECRET',
+    'DISCORD_BOT_TOKEN',
+    'SESSION_SECRET'
+  ];
+
+  const missing = keys.filter(
+    key => !process.env[key]
+  );
+
+  console.error(
+    'OHP setup check:',
+    JSON.stringify({
+      missing,
+      sessionLengthOK:
+        (process.env.SESSION_SECRET || '').length >= 32
+    })
+  );
+
+  return res.status(503).send(
+    page('Setup required',
+      '<h1>Portal setup required</h1>' +
+      '<p>Configuration check failed. Contact the administrator.</p>'
+    )
+  );
+}
  const base='https://ohp-dashboard.vercel.app', callback=base+'/api/auth/callback/discord';
  if(path==='login'){const nonce=crypto.randomBytes(24).toString('hex');set(res,stateCookie,sign({nonce,exp:Date.now()+600000}),600);const q=new URLSearchParams({client_id:process.env.DISCORD_CLIENT_ID,redirect_uri:callback,response_type:'code',scope:'identify',state:nonce});return go(res,'https://discord.com/oauth2/authorize?'+q);}
  if(path==='callback'){const st=verify(jar[stateCookie]||'');if(!st||!req.query.state||!crypto.timingSafeEqual(Buffer.from(st.nonce),Buffer.from(String(req.query.state))))return res.status(400).send('Invalid login state.');set(res,stateCookie,'',0);const form=new URLSearchParams({client_id:process.env.DISCORD_CLIENT_ID,client_secret:process.env.DISCORD_CLIENT_SECRET,grant_type:'authorization_code',code:String(req.query.code||''),redirect_uri:callback});const token=await discord('https://discord.com/api/v10/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form});const u=await discord('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+token.access_token}});set(res,cookie,sign({id:u.id,name:u.global_name||u.username,exp:Date.now()+86400000}),86400);return go(res,'/api/portal');}
