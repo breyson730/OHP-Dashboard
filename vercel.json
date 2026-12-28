@@ -1,0 +1,28 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/auth/callback/discord",
+      "destination": "/api/portal?path=callback"
+    },
+    {
+      "source": "/api/auth/login",
+      "destination": "/api/portal?path=login"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/api/portal?path=dashboard"
+    },
+    {
+      "source": "/recruitment",
+      "destination": "/api/portal?path=recruitment"
+    },
+    {
+      "source": "/application",
+      "destination": "/api/portal?path=application"
+    },
+    {
+      "source": "/((?!api/).+)",
+      "destination": "/api/portal"
+    }
+  ]
+}
