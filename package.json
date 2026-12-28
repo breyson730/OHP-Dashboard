@@ -1,0 +1,16 @@
+{
+  "name": "ohp-dashboard-discord-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Discord bot and shared Supabase API for the OHP roleplay dashboard roster",
+  "main": "bot.js",
+  "scripts": {"start": "node bot.js", "deploy-commands": "node deploy-commands.js"},
+  "engines": {"node": ">=20"},
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "cors": "^2.8.5",
+    "discord.js": "^14.18.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
